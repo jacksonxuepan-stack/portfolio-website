@@ -21,15 +21,21 @@ const projects = [
 ];
 const dragonDetailImages = Array.from({ length: 15 }, (_, index) => `/projects/dragon/${String(index + 1).padStart(2, '0')}.jpg`);
 function SectionLabel({number, children}) { return <div className="section-label"><span>({number})</span><span>{children}</span><span className="label-line"/></div> }
+function useMediaQuery(query) {
+ const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+ useEffect(() => {
+  const media = window.matchMedia(query);
+  const update = () => setMatches(media.matches);
+  update();
+  media.addEventListener('change', update);
+  return () => media.removeEventListener('change', update);
+ }, [query]);
+ return matches;
+}
 function HeroVideo() {
  const videoRef = useRef(null);
- const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- useEffect(() => {
-  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const onChange = event => setReducedMotion(event.matches);
-  preference.addEventListener('change', onChange);
-  return () => preference.removeEventListener('change', onChange);
- }, []);
+ const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+ const mobile = useMediaQuery('(max-width: 600px)');
  useEffect(() => {
   const video = videoRef.current;
   if (!video || reducedMotion) return undefined;
@@ -41,9 +47,10 @@ function HeroVideo() {
   const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); });
   observer.observe(video);
   document.addEventListener('visibilitychange', sync);
-  return () => { observer.disconnect(); document.removeEventListener('visibilitychange', sync); video.pause(); };
- }, [reducedMotion]);
- return <video ref={videoRef} className="hero-video" autoPlay muted loop playsInline preload={reducedMotion ? 'none' : 'auto'} aria-hidden="true">{!reducedMotion && <source src="/hero-background-new.mp4" type="video/mp4"/>}</video>;
+  window.addEventListener('touchstart', sync, { passive: true });
+  return () => { observer.disconnect(); document.removeEventListener('visibilitychange', sync); window.removeEventListener('touchstart', sync); video.pause(); };
+ }, [reducedMotion, mobile]);
+ return <video key={mobile ? 'mobile' : 'desktop'} ref={videoRef} className="hero-video" autoPlay muted loop playsInline preload={reducedMotion ? 'none' : 'auto'} poster="/hero-poster.jpg" aria-hidden="true">{!reducedMotion && <source src={mobile ? '/hero-mobile.mp4' : '/hero-optimized.mp4'} type="video/mp4"/>}</video>;
 }
 function ProjectCard({ project: p }) {
  const Tag = p.href ? 'a' : 'article';
@@ -154,13 +161,14 @@ function HomePage(){
  </>};
 function App(){
  const [hash, setHash] = useState(() => window.location.hash);
+ const mobile = useMediaQuery('(max-width: 900px)');
  useEffect(() => {
   const onHashChange = () => setHash(window.location.hash);
   window.addEventListener('hashchange', onHashChange);
   return () => window.removeEventListener('hashchange', onHashChange);
  }, []);
  return <>
-  <div className="site-background" aria-hidden="true"><Grainient colors={backgroundColors} angle={157} flow={0.12} silk={0.38} grainAmount={0.08} scale={3} speed={0.55} grainSize={0.5} saturation={1.08} stir={0.42} dpr={1.25}/></div>
+  <div className="site-background" aria-hidden="true">{!mobile && <Grainient colors={backgroundColors} angle={157} flow={0.12} silk={0.38} grainAmount={0.08} scale={3} speed={0.55} grainSize={0.5} saturation={1.08} stir={0.42} dpr={1.25}/>}</div>
   {['#project-dragon', '#project-xiaojun', '#project-strategy-2026', '#project-competition-20', '#project-illustration', '#project-futures-717'].includes(hash) ? <ProjectDetail key={hash} isXiaojun={hash === '#project-xiaojun'} isStrategy={hash === '#project-strategy-2026'} isCompetition={hash === '#project-competition-20'} isIllustration={hash === '#project-illustration'} isFutures={hash === '#project-futures-717'}/> : <HomePage/>}
  </>;
 }
