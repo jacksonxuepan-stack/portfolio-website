@@ -50,7 +50,7 @@ function HeroVideo() {
   window.addEventListener('touchstart', sync, { passive: true });
   return () => { observer.disconnect(); document.removeEventListener('visibilitychange', sync); window.removeEventListener('touchstart', sync); video.pause(); };
  }, [reducedMotion, mobile]);
- return <video key={mobile ? 'mobile' : 'desktop'} ref={videoRef} className="hero-video" autoPlay muted loop playsInline preload={reducedMotion ? 'none' : 'auto'} poster="/hero-poster.jpg" aria-hidden="true">{!reducedMotion && <source src={mobile ? '/hero-mobile.mp4' : '/hero-optimized.mp4'} type="video/mp4"/>}</video>;
+ return <video key={mobile ? 'mobile' : 'desktop'} ref={videoRef} className="hero-video" autoPlay muted loop playsInline preload={reducedMotion ? 'none' : 'auto'} poster="/hero-poster.jpg" aria-hidden="true">{!reducedMotion && <source src={mobile ? '/hero-mobile-hd.mp4' : '/hero-hd.mp4'} type="video/mp4"/>}</video>;
 }
 function ProjectCard({ project: p }) {
  const Tag = p.href ? 'a' : 'article';

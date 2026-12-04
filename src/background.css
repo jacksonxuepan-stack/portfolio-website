@@ -37,7 +37,7 @@ main {
 .about h2.about-name span { color: #326fff; font-size: .55em; }
 
 .hero {
-  background: #000 url('/hero-poster.jpg') center / cover no-repeat;
+  background: #000;
 }
 
 .hero-video {
